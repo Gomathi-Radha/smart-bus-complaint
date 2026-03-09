@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bus - Passenger Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h3>SMART BUS COMPLAINT</h3>
+        </header>
+
+        <main class="main-content">
+            <div class="input-group">
+                <label for="busNo">Bus Number</label>
+                <input type="text" id="busNo" placeholder="Ex: TN-01-AN-1234">
+            </div>
+
+            <div class="input-group">
+                <label for="complaintType">Complaint Category</label>
+                <select id="complaintType">
+                    <option value="Rash Driving">Rash Driving</option>
+                    <option value="Rude Staff">Rude Staff</option>
+                    <option value="Overcrowding">Overcrowding</option>
+                    <option value="Bus Delay">Bus Delay</option>
+                    <option value="Cleanliness">Cleanliness Issue</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="description">Description</label>
+                <textarea id="description" rows="5" placeholder="Tell us what happened..."></textarea>
+            </div>
+
+            <button class="submit-btn" onclick="submitComplaint()">SUBMIT COMPLAINT</button>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

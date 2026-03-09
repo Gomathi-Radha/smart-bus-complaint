@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Bus</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="alertPopup">
+        <h4>⚠️ NEW ALERT!</h4>
+        <p id="alertMsg">New complaint received!</p>
+        <button class="dismiss-btn" onclick="closePopup()">Dismiss</button>
+    </div>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h2>🚌 Bus Complaint Admin Dashboard</h2>
+            <p>Real-time Complaint Management</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <input type="text" id="adminSearch" onkeyup="searchComplaints()" placeholder="Search Bus or Location..." style="width: 100%; max-width: 400px; padding: 12px; border: 2px solid #1e56a0; border-radius: 8px;">
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bus No</th>
+                        <th>Location</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTableBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 1. Data-va load panna logic
+        async function loadCSVData() {
+            const tableBody = document.getElementById('adminTableBody');
+            try {
+                // IMPORTANT: Intha name-um un folder-la irukra file name-um orey maadhiri irukanum
+                const response = await fetch('dataset.csv');
+                const data = await response.text();
+                const rows = data.split('\n').slice(1); // Header-ah skip pandrom
+
+                tableBody.innerHTML = ""; // Empty table-ah clear pandrom
+
+                rows.forEach(row => {
+                    const cols = row.split(',');
+                    if (cols.length >= 4) {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${cols[0]}</td>
+                            <td>${cols[1]}</td>
+                            <td>${cols[2]}</td>
+                            <td>${cols[3]}</td>
+                            <td><button class="status-btn pending" onclick="takeAction(this)">Pending</button></td>
+                        `;
+                        tableBody.appendChild(tr);
+                    }
+                });
+            } catch (err) {
+                console.log("Error loading CSV:", err);
+                tableBody.innerHTML = "<tr><td colspan='5'>Error: CSV file-ah kandupidiikka mudiyala. Check file name!</td></tr>";
+            }
+        }
+
+        // 2. Alert Logic (Submit panna popup vara)
+        function checkForAlerts() {
+            const complaints = JSON.parse(localStorage.getItem('allComplaints')) || [];
+            if (complaints.length > 0) {
+                const last = complaints[complaints.length - 1];
+                document.getElementById('alertMsg').innerText = "New Complaint: " + last.bus;
+                document.getElementById('alertPopup').style.display = 'block';
+                localStorage.removeItem('allComplaints'); // Alert-ah clear pandrom
+            }
+        }
+
+        function searchComplaints() {
+            let input = document.getElementById("adminSearch").value.toUpperCase();
+            let tr = document.getElementById("adminTableBody").getElementsByTagName("tr");
+            for (let i = 0; i < tr.length; i++) {
+                let text = tr[i].innerText.toUpperCase();
+                tr[i].style.display = text.indexOf(input) > -1 ? "" : "none";
+            }
+        }
+
+        function takeAction(btn) {
+            btn.innerText = "Resolved";
+            btn.className = "status-btn resolved";
+            alert("Action Taken Successfully!");
+        }
+
+        function closePopup() {
+            document.getElementById('alertPopup').style.display = 'none';
+        }
+
+        // Page open aagumpo load panna
+        window.onload = () => {
+            loadCSVData();
+            setInterval(checkForAlerts, 3000); // 3 seconds-ku oru vaati check pannum
+        };
+    </script>
+</body>
+</html>
